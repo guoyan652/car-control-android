@@ -1,0 +1,18 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 车身：圆角矩形，居中，落在 66dp 安全区内 -->
+    <path
+        android:fillColor="#00E5C7"
+        android:pathData="M32,40h44a4,4 0 0 1 4,4v20a4,4 0 0 1 -4,4H32a4,4 0 0 1 -4,-4V44a4,4 0 0 1 4,-4z" />
+    <!-- 前挡风 -->
+    <path
+        android:fillColor="#0B1118"
+        android:pathData="M40,44h28v6H40z" />
+    <!-- 车轮 -->
+    <path
+        android:fillColor="#3B82F6"
+        android:pathData="M38,64h6v6h-6zM64,64h6v6h-6z" />
+</vector>

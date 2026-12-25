@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#070B10" />
+  <title>智行车控 · EV Car Control</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- 桌面端外框：在大屏上把应用包进一个手机外壳里，模拟真实 APP 观感 -->
+  <div class="phone-stage">
+    <div class="phone-frame">
+      <div class="phone-notch" aria-hidden="true"></div>
+
+      <div class="app">
+        <!-- ============ 顶部状态栏 ============ -->
+        <header class="app-header">
+          <div class="car-identity">
+            <div class="car-avatar" id="carAvatar">P7</div>
+            <div class="car-meta">
+              <h1 class="car-name" id="carName">智行 P7</h1>
+              <div class="car-status">
+                <span class="status-dot" id="onlineDot"></span>
+                <span id="onlineText">车辆在线</span>
+              </div>
+            </div>
+          </div>
+          <button class="icon-btn" id="settingsBtn" aria-label="设置" title="设置">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </header>
+
+        <!-- ============ 滚动内容区 ============ -->
+        <main class="app-scroll">
+
+          <!-- 车辆状态总览卡片 -->
+          <section class="hero-card">
+            <div class="hero-top">
+              <div class="battery-ring" id="batteryRing">
+                <svg viewBox="0 0 120 120" class="ring-svg">
+                  <circle class="ring-bg" cx="60" cy="60" r="52"/>
+                  <circle class="ring-fg" id="batteryFg" cx="60" cy="60" r="52"/>
+                </svg>
+                <div class="battery-center">
+                  <span class="battery-pct" id="batteryPct">78%</span>
+                  <span class="battery-label">电量</span>
+                </div>
+              </div>
+              <div class="hero-stats">
+                <div class="stat">
+                  <span class="stat-value" id="rangeVal">412</span>
+                  <span class="stat-unit" id="rangeUnit">km</span>
+                  <span class="stat-name">续航里程</span>
+                </div>
+                <div class="stat">
+                  <span class="stat-value" id="mileageVal">12,480</span>
+                  <span class="stat-unit" id="mileageUnit">km</span>
+                  <span class="stat-name">累计里程</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- SVG 车辆示意图，状态会驱动颜色/灯光变化 -->
+            <div class="car-visual" id="carVisual">
+              <!-- 由 js/render.js 动态注入 -->
+            </div>
+
+            <div class="location-row">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span id="locationText">上海市浦东新区 · 张江高科技园区</span>
+            </div>
+          </section>
+
+          <!-- 远程启动 / 熄火 大按钮 -->
+          <section class="engine-row">
+            <button class="engine-btn" id="engineBtn">
+              <span class="engine-ring"></span>
+              <span class="engine-label" id="engineLabel">远程启动</span>
+              <span class="engine-sub" id="engineSub">车辆已熄火</span>
+            </button>
+          </section>
+
+          <!-- 车控功能网格 -->
+          <section class="control-grid" id="controlGrid">
+            <!-- 由 js/render.js 动态注入控制卡片 -->
+          </section>
+
+          <!-- 最近操作日志 -->
+          <section class="log-card">
+            <div class="log-head">
+              <h2>操作记录</h2>
+              <button class="link-btn" id="clearLogBtn">清空</button>
+            </div>
+            <ul class="log-list" id="logList"></ul>
+          </section>
+
+          <div class="app-footer">智行车控 v1.0 · 本地演示模式（数据仅存于本机）</div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 空调弹窗 ============ -->
+  <div class="modal" id="climateModal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-panel climate-panel">
+      <div class="modal-title">空调控制</div>
+      <div class="climate-temp-wrap">
+        <button class="temp-btn" id="tempDown" aria-label="降低温度">−</button>
+        <div class="temp-display">
+          <span id="tempVal">22</span><span class="temp-unit">°C</span>
+        </div>
+        <button class="temp-btn" id="tempUp" aria-label="升高温度">+</button>
+      </div>
+      <div class="climate-modes" id="climateModes">
+        <button data-mode="auto">自动</button>
+        <button data-mode="cool">制冷</button>
+        <button data-mode="heat">制热</button>
+        <button data-mode="defrost">除霜</button>
+      </div>
+      <div class="climate-actions">
+        <button class="btn-ghost" data-close>关闭</button>
+        <button class="btn-primary" id="climateToggle">开启空调</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 车窗弹窗 ============ -->
+  <div class="modal" id="windowModal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-panel">
+      <div class="modal-title">车窗控制</div>
+      <div class="window-grid" id="windowGrid"></div>
+      <div class="window-actions">
+        <button class="btn-ghost" id="winAllClose">全部关闭</button>
+        <button class="btn-ghost" id="winAllOpen">全部开启</button>
+        <button class="btn-primary" data-close>完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 灯光弹窗 ============ -->
+  <div class="modal" id="lightModal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-panel">
+      <div class="modal-title">灯光控制</div>
+      <div class="light-group">
+        <span class="light-label">大灯模式</span>
+        <div class="seg" id="headlightSeg">
+          <button data-val="off">关闭</button>
+          <button data-val="auto">自动</button>
+          <button data-val="on">近光</button>
+          <button data-val="high">远光</button>
+        </div>
+      </div>
+      <div class="light-group">
+        <span class="light-label">危险报警闪光灯</span>
+        <label class="switch">
+          <input type="checkbox" id="hazardSwitch" />
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="climate-actions">
+        <button class="btn-primary" data-close>完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 设置弹窗 ============ -->
+  <div class="modal" id="settingsModal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-panel">
+      <div class="modal-title">设置</div>
+      <div class="setting-row">
+        <span>单位制</span>
+        <div class="seg" id="unitSeg">
+          <button data-val="km">公制 km</button>
+          <button data-val="mi">英制 mi</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <span>车辆名称</span>
+        <input type="text" id="carNameInput" maxlength="12" />
+      </div>
+      <div class="setting-row">
+        <span>深色模式</span>
+        <label class="switch"><input type="checkbox" id="darkSwitch" checked disabled /><span class="slider"></span></label>
+      </div>
+      <div class="climate-actions">
+        <button class="btn-primary" data-close>完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Toast 提示 ============ -->
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <!-- 脚本按依赖顺序加载（经典脚本，无需服务器，双击 index.html 即可运行） -->
+  <script src="js/state.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/actions.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
