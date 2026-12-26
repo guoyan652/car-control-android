@@ -80,6 +80,17 @@
       b.classList.toggle('on', b.dataset.val === s.unit);
     });
     document.getElementById('carNameInput').value = s.carName;
+    // 连接模式：演示 / 真实
+    document.querySelectorAll('#modeSeg button').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.val === s.mode);
+    });
+  }
+
+  // 把车况原始 JSON 填入详情弹窗
+  function fillStateRaw() {
+    var el = document.getElementById('stateRaw');
+    var raw = CarState.get().rawState;
+    el.textContent = raw ? JSON.stringify(raw, null, 2) : '暂无数据（演示模式无真实车况）';
   }
 
   // ============ 事件绑定 ============
@@ -136,6 +147,9 @@
     document.getElementById('winAllClose').addEventListener('click', function () {
       CarActions.closeAllWindows(); syncWindowModal();
     });
+    document.getElementById('winAllVent').addEventListener('click', function () {
+      CarActions.ventAllWindows(); syncWindowModal();
+    });
 
     // 灯光弹窗
     document.getElementById('headlightSeg').addEventListener('click', function (e) {
@@ -151,6 +165,10 @@
       var b = e.target.closest('button[data-val]');
       if (b) { CarActions.setUnit(b.dataset.val); syncSettingsModal(); }
     });
+    document.getElementById('modeSeg').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-val]');
+      if (b && typeof RealUI !== 'undefined') RealUI.setMode(b.dataset.val);
+    });
     document.getElementById('carNameInput').addEventListener('input', function (e) {
       CarActions.setCarName(e.target.value);
     });
@@ -161,13 +179,47 @@
       CarRender.renderAll();
       Toast.show('日志已清空', 'ok');
     });
+
+    // 车况详情：查看原始数据 + 刷新车况
+    document.getElementById('viewStateBtn').addEventListener('click', function () {
+      fillStateRaw();
+      openModal('stateModal');
+    });
+    document.getElementById('refreshStateBtn').addEventListener('click', function () {
+      var vin = CarState.get().vin;
+      if (!vin) { Toast.show('尚未连接车辆', 'warn'); return; }
+      if (typeof RealCar !== 'undefined') {
+        RealCar.refresh(vin).then(function () {
+          fillStateRaw();
+          Toast.show('车况已刷新', 'ok');
+        }).catch(function (e) { Toast.show('刷新失败：' + e.message, 'err'); });
+      }
+    });
+
+    // 真实连接登录遮罩（仅在 SDK 可用时绑定）
+    if (typeof RealUI !== 'undefined') {
+      document.getElementById('btnGetImage').addEventListener('click', RealUI.stepGetImage);
+      document.getElementById('btnSendSms').addEventListener('click', RealUI.stepSendSms);
+      document.getElementById('btnLogin').addEventListener('click', RealUI.stepLogin);
+      document.getElementById('btnUseVin').addEventListener('click', RealUI.useManualVin);
+      document.getElementById('btnCancelLogin').addEventListener('click', function () {
+        document.getElementById('loginOverlay').hidden = true;
+        // 未连接车辆则回到演示模式
+        if (!CarState.get().vin) RealUI.setMode('demo');
+      });
+    }
   }
 
   // ============ 启动 ============
   document.addEventListener('DOMContentLoaded', function () {
     CarRender.renderAll();
     bind();
-    // 首次进入模拟一次状态推送
-    setTimeout(function () { Toast.show('已连接车辆 · ' + CarState.get().carName, 'ok'); }, 400);
+    // 由 sdk.js 的 RealUI 决定启动行为：
+    //   演示模式 -> 提示已连接；真实模式 -> 恢复登录会话 / 拉取车况 / 弹出登录
+    if (typeof RealUI !== 'undefined') {
+      RealUI.bootstrap();
+    } else {
+      setTimeout(function () { Toast.show('已连接车辆 · ' + CarState.get().carName, 'ok'); }, 400);
+    }
   });
 })();

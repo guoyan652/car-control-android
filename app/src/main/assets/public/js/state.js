@@ -26,6 +26,13 @@
     engine: false,        // 远程启动
     seatHeat: { left: 0, right: 0 }, // 0-3 档
     unit: 'km',           // km / mi
+    // —— 真实连接相关（接入奇瑞云端 SDK 后使用）——
+    mode: 'demo',         // demo 演示 / real 真实连接
+    vin: '',              // 当前选中车辆 VIN
+    phone: '',            // 登录手机号
+    vehicleInfo: null,    // qqVehicles 返回的车辆原始记录
+    rawState: null,       // 最近一次 NTSP 原始车况 JSON（用于详情展示）
+    lastUpdate: '',       // 车况上报时间
     logs: []              // 操作日志 {time, text}
   };
 

@@ -22,3 +22,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "CarControl"
 include(":app")
+include(":chery-sdk")   // 奇瑞云端车辆 SDK（Kotlin 源码模块）

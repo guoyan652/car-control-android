@@ -1,0 +1,200 @@
+{
+  "scope": "Synthetic NTSP serializer and DTSP climate compatibility cases; no real vehicle commands",
+  "cases": [
+    {
+      "action": "warm_power",
+      "path": "/sacs/v1/vc/send/command",
+      "params": {
+        "value": "2"
+      },
+      "expected": {
+        "code": "keepWarm",
+        "value": "2"
+      }
+    },
+    {
+      "action": "battery_equal",
+      "path": "/sacs/v1/vc/send/command",
+      "params": {
+        "value": "2"
+      },
+      "expected": {
+        "code": "batteryEqualization",
+        "value": "2"
+      }
+    },
+    {
+      "action": "supply_power_supply",
+      "path": "/sacs/v1/vc/send/command",
+      "params": {},
+      "expected": {
+        "code": "powerSupply",
+        "value": "0"
+      }
+    },
+    {
+      "action": "eagle_eye_find_car",
+      "path": "/asc/v1/vc/findCar",
+      "params": {
+        "eagleEyeCtrlType ": 2
+      },
+      "expected": {
+        "eagleEyeCtrlType ": 2
+      }
+    },
+    {
+      "action": "vehicle_standby_reservation",
+      "path": "/asc/v3/vc/easy/travel",
+      "params": {
+        "prepareCarSwitch": "1",
+        "cycle": [
+          1,
+          3
+        ],
+        "airType": 0,
+        "mSeatHeating": 1
+      },
+      "expected": {
+        "type": "1",
+        "prepareCarSwitch": "1",
+        "cycle": [
+          1,
+          3
+        ],
+        "airType": 0,
+        "mSeatHeating": 1
+      }
+    },
+    {
+      "action": "charge_appoint_control",
+      "path": "/asc/v1/vc/chargeAppointControl",
+      "params": {
+        "mainSwitch": 1,
+        "chargeAppointPlans": [
+          {
+            "switchStatus": 1,
+            "startTime": 480,
+            "timeConsuming": 90
+          }
+        ]
+      },
+      "expected": {
+        "mainSwitch": 1,
+        "chargeAppointPlans": [
+          {
+            "switchStatus": 1,
+            "startTime": 480,
+            "timeConsuming": 90,
+            "cycleData": []
+          }
+        ]
+      }
+    },
+    {
+      "action": "ota_upgrade_plan",
+      "path": "/asc/v1/vc/appointUpgrade",
+      "params": {
+        "otaTaskId": "synthetic-task",
+        "planList": [
+          1700000000
+        ]
+      },
+      "expected": {
+        "otaTaskId": "synthetic-task",
+        "planList": [
+          1700000000
+        ]
+      }
+    },
+    {
+      "action": "air",
+      "path": "/asc/v1/vc/airControl",
+      "params": {
+        "airType": "0",
+        "airControlType": "1",
+        "temperature": "24",
+        "times": "15"
+      },
+      "expected": {
+        "airType": "0",
+        "airControlType": "1",
+        "temperature": "24",
+        "times": "15"
+      }
+    },
+    {
+      "action": "engine",
+      "path": "/asc/v1/vc/engineControl",
+      "params": {
+        "controlType": "1",
+        "times": 15
+      },
+      "expected": {
+        "controlType": "1",
+        "times": 15
+      }
+    },
+    {
+      "action": "window",
+      "path": "/asc/v1/vc/windowControl",
+      "params": {
+        "lfType": 1,
+        "rfType": 0
+      },
+      "expected": {
+        "lfType": 1,
+        "rfType": 0
+      }
+    },
+    {
+      "action": "heating_control",
+      "path": "/asc/v1/vc/heatingControl",
+      "params": {
+        "airType": 0,
+        "airControlType": 1,
+        "duration": 15,
+        "temperature": "24",
+        "mSeatHeating": "1"
+      },
+      "expected": {
+        "airType": 0,
+        "airControlType": 1,
+        "duration": 15,
+        "temperature": "24",
+        "mSeatHeating": "1"
+      }
+    }
+  ],
+  "dtsp_air_cases": [
+    {"vehicle":{"airType":"1"},"params":{"airControlType":"0"},"expected":{"airType":1,"airState":0,"airTemperature":"24","airTime":"10"}},
+    {"vehicle":{"airType":0},"params":{"airControlType":"0","temperature":"22.5"},"expected":{"airType":0,"airState":0,"airTemperature":"22.5","airTime":"10"}},
+    {"vehicle":{"airType":"1"},"params":{"airControlType":"0","times":"15"},"expected":{"airType":1,"airState":0,"airTemperature":"24","airTime":"15"}},
+    {"vehicle":{"airType":"1"},"params":{"airControlType":"0","airType":"0","temperature":"26","times":"20"},"expected":{"airType":0,"airState":0,"airTemperature":"26","airTime":"20"}},
+    {"vehicle":{},"params":{"airControlType":"0"},"expected":{"airState":0,"airTemperature":"24","airTime":"10"}},
+    {"vehicle":{"airType":"1"},"params":{"airControlType":"1","airType":"1","temperature":"23","times":"15"},"expected":{"airType":1,"airState":1,"airTemperature":"23","airTime":"15"}},
+    {"vehicle":{},"params":{"frontDefrosting":"0"},"expected":{"fWinHeatingState":"0"}}
+  ],
+  "canonical_cases": [
+    {
+      "body": {
+        "a": [
+          {
+            "n": {
+              "x": 1
+            }
+          }
+        ]
+      },
+      "expected": "a=n=x=1&&"
+    },
+    {
+      "body": {
+        "a": [
+          "v&",
+          {}
+        ]
+      },
+      "expected": "a=v&"
+    }
+  ]
+}

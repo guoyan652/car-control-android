@@ -1,8 +1,11 @@
 /* ============================================================
    actions.js — 车控指令动作层
-   每个动作模拟"发送指令 → 车端执行 → 返回结果"的过程（约 500ms 延迟），
-   用 Toast 反馈执行状态，并写入操作日志。
-   真实项目中应把 CarState.set 替换为后端 API 调用。
+   演示模式：模拟"发送指令 → 车端执行 → 返回结果"（约 500ms 延迟），
+            用 Toast 反馈并写入操作日志。
+   真实模式：route 到 sdk.js 的 RealActions，由 Kotlin 桥接层调用
+            奇瑞云端 SDK 下发真实车控指令。
+   真实模式下 QQ 平台不支持的动作（远程启动 / 寻车 / 尾门 / 灯光 /
+   单窗 / 空调调温模式）会提示"暂不支持"，不执行演示逻辑。
    ============================================================ */
 (function (global) {
   'use strict';
@@ -14,6 +17,9 @@
     if (!global.Toast) return;
     global.Toast.show(msg, type);
   }
+
+  // 当前是否为真实连接模式
+  function isReal() { return CarState.get().mode === 'real'; }
 
   // 模拟车端通信延迟
   function delay(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -32,6 +38,7 @@
 
     /* 车门锁：解锁 / 上锁 */
     toggleLock: function () {
+      if (isReal()) { return RealActions.toggleLock(); }
       var s = CarState.get();
       if (s.locked) {
         runCommand('正在解锁车门…', '车门已解锁', function () {
@@ -48,6 +55,7 @@
 
     /* 后备箱 */
     toggleTrunk: function () {
+      if (isReal()) { RealActions.notSupported('后备箱控制'); return; }
       var s = CarState.get();
       if (s.trunk) {
         runCommand('正在关闭后备箱…', '后备箱已关闭', function () {
@@ -69,6 +77,7 @@
 
     /* 远程启动 / 熄火 */
     toggleEngine: function () {
+      if (isReal()) { RealActions.notSupported('远程启动'); return; }
       var s = CarState.get();
       if (s.engine) {
         runCommand('正在熄火…', '车辆已熄火', function () {
@@ -88,6 +97,7 @@
 
     /* 寻车：鸣笛 + 闪灯，8 秒后自动停止 */
     findCar: function () {
+      if (isReal()) { RealActions.notSupported('寻车鸣笛闪灯'); return; }
       var s = CarState.get();
       if (s.findCar) return;
       runCommand('正在寻车…', '车辆鸣笛闪灯中', function () {
@@ -106,6 +116,7 @@
 
     /* 空调：开关 */
     toggleClimateOn: function () {
+      if (isReal()) { return RealActions.toggleClimate(); }
       var s = CarState.get();
       if (s.climate.on) {
         runCommand('正在关闭空调…', '空调已关闭', function () {
@@ -123,6 +134,7 @@
     },
     /* 空调：调温（立即响应，轻量交互） */
     setTemp: function (delta) {
+      if (isReal()) { RealActions.notSupported('空调调温'); return; }
       var c = CarState.get().climate;
       var t = Math.min(32, Math.max(16, c.temp + delta));
       CarState.set({ climate: { on: c.on, temp: t, mode: c.mode } });
@@ -131,6 +143,7 @@
     },
     /* 空调：模式 */
     setMode: function (mode) {
+      if (isReal()) { RealActions.notSupported('空调模式'); return; }
       var c = CarState.get().climate;
       CarState.set({ climate: { on: c.on, temp: c.temp, mode: mode } });
       CarState.log('空调模式：' + CarRender.modeText(mode));
@@ -139,6 +152,7 @@
 
     /* 车窗：单个调节（0-100） */
     setWindow: function (key, value) {
+      if (isReal()) { RealActions.notSupported('单独车窗调节'); return; }
       var s = CarState.get();
       var w = Object.assign({}, s.windows);
       w[key] = value;
@@ -146,39 +160,51 @@
       refresh();
     },
     openAllWindows: function () {
+      if (isReal()) { return RealActions.windowOpen(); }
       CarState.set({ windows: { fl: 100, fr: 100, rl: 100, rr: 100 } });
       CarState.log('全部车窗开启');
       toast('全部车窗已开启', 'ok');
       refresh();
     },
     closeAllWindows: function () {
+      if (isReal()) { return RealActions.windowClose(); }
       CarState.set({ windows: { fl: 0, fr: 0, rl: 0, rr: 0 } });
       CarState.log('全部车窗关闭');
       toast('全部车窗已关闭', 'ok');
       refresh();
     },
+    /* 车窗留缝（通风）：真实模式下发 window_vent；演示模式置为 20% */
+    ventAllWindows: function () {
+      if (isReal()) { return RealActions.windowVent(); }
+      CarState.set({ windows: { fl: 20, fr: 20, rl: 20, rr: 20 } });
+      CarState.log('车窗留缝通风');
+      toast('车窗已留缝', 'ok');
+      refresh();
+    },
 
     /* 灯光：大灯模式 */
     setHeadlight: function (val) {
+      if (isReal()) { RealActions.notSupported('大灯控制'); return; }
       var s = CarState.get();
       CarState.set({ lights: { headlight: val, hazard: s.lights.hazard } });
       CarState.log('大灯：' + CarRender.headlightText(val));
       refresh();
     },
     toggleHazard: function (on) {
+      if (isReal()) { RealActions.notSupported('危险报警闪光灯'); return; }
       var s = CarState.get();
       CarState.set({ lights: { headlight: s.lights.headlight, hazard: on } });
       CarState.log((on ? '开启' : '关闭') + '危险报警闪光灯');
       refresh();
     },
 
-    /* 设置：单位 */
+    /* 设置：单位（本地设置，两种模式均可） */
     setUnit: function (unit) {
       CarState.set({ unit: unit });
       toast('单位已切换为 ' + (unit === 'km' ? '公制 km' : '英制 mi'), 'ok');
       refresh();
     },
-    /* 设置：车辆名称 */
+    /* 设置：车辆名称（本地设置，两种模式均可） */
     setCarName: function (name) {
       name = (name || '').trim() || '我的爱车';
       CarState.set({ carName: name });

@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- 车控演示为纯前端，不需要网络/位置权限；若后续接真实车控 API 再加 -->
+    <!-- 接入奇瑞云端 SDK：需要联网调用车控/车况接口 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <application
         android:allowBackup="true"

@@ -6,12 +6,12 @@ plugins {
 
 android {
     namespace = "com.zhixing.carcontrol"
-    compileSdk = 34
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.zhixing.carcontrol"
         minSdk = 26          // Android 8.0+（用自适应图标，覆盖约 95% 设备）
-        targetSdk = 34
+        targetSdk = 35
         versionCode = 1
         versionName = "1.0"
     }
@@ -43,6 +43,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":chery-sdk"))   // 奇瑞云端车辆 SDK
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
 }
